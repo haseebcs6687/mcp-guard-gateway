@@ -21,6 +21,7 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 
 from .audit import AuditLog
 from .config import GatewayConfig
+from .dashboard import dashboard_routes
 from .policy import TokenBucket, hash_key, is_allowed
 from .redact import redact, redacted_json
 from .upstream import Upstream, UpstreamUnavailable
@@ -204,7 +205,11 @@ def create_app(config: GatewayConfig) -> Starlette:
             audit.close()
 
     app = Starlette(
-        routes=[Route("/healthz", health), Mount("/", app=RequireKey(mcp_app, gateway))],
+        routes=[
+            Route("/healthz", health),
+            *(dashboard_routes(gateway) if config.admin_key_hash else []),
+            Mount("/", app=RequireKey(mcp_app, gateway)),
+        ],
         lifespan=lifespan,
     )
     app.state.gateway = gateway

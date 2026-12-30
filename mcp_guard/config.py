@@ -66,6 +66,8 @@ class GatewayConfig(Strict):
     servers: dict[ServerName, ServerConfig]
     agents: dict[AgentName, AgentConfig]
     audit_db: str = "audit.db"
+    # Turns on the read-only dashboard. Without it the dashboard does not exist.
+    admin_key_hash: KeyHash | None = None
     # Host header values accepted by the MCP endpoint (DNS rebinding protection).
     allowed_hosts: list[str] = ["127.0.0.1:*", "localhost:*"]
 
@@ -74,6 +76,8 @@ class GatewayConfig(Strict):
         hashes = [agent.key_hash for agent in self.agents.values()]
         if len(set(hashes)) != len(hashes):
             raise ValueError("two agents share the same key_hash")
+        if self.admin_key_hash in hashes:
+            raise ValueError("admin_key_hash must not be the key of an agent")
         return self
 
 

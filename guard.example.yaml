@@ -6,6 +6,9 @@ audit_db: audit.db
 # Host header values the gateway answers to. Add your own name when you deploy it.
 allowed_hosts: ["127.0.0.1:*", "localhost:*"]
 
+# Optional: a read-only dashboard at /dashboard. Use a key of its own, made with new-key.
+# admin_key_hash: "sha256:<paste the hash printed by new-key>"
+
 servers:
   notes:
     command: python

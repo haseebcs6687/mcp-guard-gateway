@@ -22,6 +22,7 @@ flowchart LR
 - **Rate limits:** a token bucket per agent. Refused calls count too.
 - **Audit log:** each call is written to SQLite before it is forwarded. If the log cannot be written, the call is not made. Secrets in arguments are masked.
 - **Isolation:** an agent's key is never passed to a server. A stdio server gets only its own variables, not the gateway's environment.
+- **Dashboard (optional):** a read-only page with the servers, which agent may use which tool, and the audit log. Off unless you set a separate admin key.
 - **Recovery:** a server that crashes or disappears is reconnected while the others keep working. A call is never repeated automatically, because the first try may have had an effect.
 
 **Stack:** Python, the official MCP SDK v2, Starlette, SQLite, Docker.
@@ -61,6 +62,23 @@ Audit log:
   support  rate_limited  notes__list_notes        {}
 ```
 
+## Dashboard
+
+![Dashboard with server status, tool access per agent and the audit log](docs/dashboard.png)
+
+To see it with sample traffic:
+
+```bash
+python examples/demo.py --dashboard
+```
+
+It prints the address and an admin key. On your own gateway, create a key with `python -m mcp_guard new-key`, put the hash in `guard.yaml` as `admin_key_hash`, and open `http://127.0.0.1:8080/dashboard`.
+
+- The admin key only reads. It cannot call tools, and an agent's key cannot open the dashboard.
+- Without `admin_key_hash` the dashboard does not exist.
+- It shows no keys, hashes, server commands, URLs or headers. Arguments are shown masked, as they are stored.
+- Policies are edited in `guard.yaml`, not here.
+
 ## Set it up
 
 1. Copy `guard.example.yaml` to `guard.yaml` and list your servers and agents.
@@ -90,7 +108,7 @@ pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-There are 61 tests. The gateway tests are end to end: the official MCP client talks over HTTP to the running gateway, which talks to real server processes. They cover a server that crashes, one that hangs, and one that goes away and returns. CI runs them on Linux and Windows, and builds and starts the Docker image.
+There are 70 tests. The gateway tests are end to end: the official MCP client talks over HTTP to the running gateway, which talks to real server processes. They cover a server that crashes, one that hangs, and one that goes away and returns. CI runs them on Linux and Windows, and builds and starts the Docker image.
 
 ## What it costs
 
@@ -112,4 +130,5 @@ The difference includes the extra HTTP hop and two audit log writes. The calls w
 - **Tool descriptions and results are passed on unchecked.** It does not detect prompt injection in them.
 - **Masking is best effort.** It recognises common key formats and names such as `password`. A secret written as ordinary text will be logged.
 - **The audit log is not tamper-proof.** Anyone who can write to the database file can change it. Requests with an invalid key appear only in the server log.
+- **One admin key.** The dashboard has no user accounts. It shows the 200 most recent calls that match the filters.
 - **No TLS.** Put it behind a reverse proxy before exposing it to a network.

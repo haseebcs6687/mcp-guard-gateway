@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS calls (
     duration_ms INTEGER
 );
 CREATE INDEX IF NOT EXISTS calls_agent ON calls (agent, id);
+CREATE INDEX IF NOT EXISTS calls_time ON calls (time);
 """
 
 
@@ -56,6 +57,16 @@ class AuditLog:
                 "SELECT * FROM calls WHERE (?1 IS NULL OR agent = ?1) "
                 "AND (?2 IS NULL OR status = ?2) ORDER BY id DESC LIMIT ?3",
                 (agent, status, limit),
+            ).fetchall()
+        return [dict(row) for row in rows]
+
+    def counts(self, since: str) -> list[dict[str, Any]]:
+        """Calls per agent, tool and status since an ISO time."""
+        with self._lock:
+            rows = self._db.execute(
+                "SELECT agent, tool, status, COUNT(*) AS calls FROM calls "
+                "WHERE time >= ? GROUP BY agent, tool, status",
+                (since,),
             ).fetchall()
         return [dict(row) for row in rows]
 
