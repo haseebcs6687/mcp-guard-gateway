@@ -1,0 +1,32 @@
+# Copy to guard.yaml. Create a key for each agent with: python -m mcp_guard new-key
+# Unknown options are an error. Restart the gateway after a change.
+
+audit_db: audit.db
+
+# Host header values the gateway answers to. Add your own name when you deploy it.
+allowed_hosts: ["127.0.0.1:*", "localhost:*"]
+
+servers:
+  notes:
+    command: python
+    args: ["-m", "demo_servers.notes"]
+    timeout_seconds: 30
+  tickets:
+    command: python
+    args: ["-m", "demo_servers.tickets"]
+  # A server reached by URL. ${NAME} is read from the environment.
+  # github:
+  #   url: https://example.com/mcp
+  #   headers:
+  #     Authorization: Bearer ${GITHUB_MCP_TOKEN}
+
+agents:
+  support-bot:
+    key_hash: "sha256:<paste the hash printed by new-key>"
+    # Tools are named <server>__<tool>. Nothing is allowed unless listed.
+    allow: ["notes__*", "tickets__*"]
+    # deny wins over allow.
+    deny: ["tickets__refund", "notes__delete_*"]
+    rate_limit:
+      per_minute: 60
+      burst: 10

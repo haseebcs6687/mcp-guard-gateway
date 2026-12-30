@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, python: "3.11" }
+          - { os: ubuntu-latest, python: "3.13" }
+          - { os: windows-latest, python: "3.13" }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: python -m pytest -q
+      - run: python examples/demo.py
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build, start, and check health and authentication
+        run: |
+          hash="sha256:$(openssl rand -hex 32)"
+          sed -e "s|sha256:<.*>|$hash|" -e "s|audit_db: .*|audit_db: /data/audit.db|" guard.example.yaml > guard.yaml
+          docker compose up --build --detach
+          for _ in $(seq 40); do
+            curl --silent --fail http://127.0.0.1:8080/healthz && break
+            sleep 1
+          done
+          curl --silent --fail http://127.0.0.1:8080/healthz | grep '"servers_up":2'
+          code=$(curl --silent --output /dev/null --write-out '%{http_code}' -X POST http://127.0.0.1:8080/mcp)
+          test "$code" = 401
+      - if: failure()
+        run: docker compose logs

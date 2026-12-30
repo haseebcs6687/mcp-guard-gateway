@@ -1,0 +1,13 @@
+# Set audit_db: /data/audit.db in guard.yaml so that the log survives a new container.
+services:
+  gateway:
+    build: .
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./guard.yaml:/config/guard.yaml:ro
+      - audit:/data
+    restart: unless-stopped
+
+volumes:
+  audit:
