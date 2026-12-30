@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCP Guard</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/dashboard/dashboard.css">
+</head>
+<body>
+<form id="login" hidden>
+  <h1>MCP Guard</h1>
+  <label for="key">Admin key</label>
+  <input id="key" type="password" autocomplete="off" required>
+  <button>Open dashboard</button>
+  <p id="login-error" role="alert"></p>
+  <p class="hint">The key whose hash is set as <code>admin_key_hash</code>. It is kept in this tab only.</p>
+</form>
+
+<div id="app" hidden>
+  <header>
+    <h1>MCP Guard</h1>
+    <ul id="servers" aria-label="Servers"></ul>
+    <p id="live" role="status"></p>
+    <button id="leave" class="quiet">Lock</button>
+  </header>
+
+  <section class="summary" aria-label="Last 24 hours">
+    <p id="total"></p>
+    <div id="bar" aria-hidden="true"></div>
+    <ul id="legend"></ul>
+  </section>
+
+  <main>
+    <section class="access">
+      <h2>Who can use what</h2>
+      <div class="scroll" tabindex="0" role="region" aria-label="Tool access by agent">
+        <table id="matrix"></table>
+      </div>
+      <p class="key"><i class="yes"></i>Allowed <i class="no"></i>Blocked <b>3</b>Refused calls, last 24 hours</p>
+      <h2>Calls left right now</h2>
+      <ul id="limits"></ul>
+    </section>
+
+    <section class="log">
+      <div class="log-head">
+        <h2>Audit log</h2>
+        <label>Agent <select id="agent"><option value="">All</option></select></label>
+        <label>Result <select id="status"><option value="">All</option></select></label>
+      </div>
+      <ol id="calls"></ol>
+      <p id="empty" hidden></p>
+    </section>
+  </main>
+</div>
+<script src="/dashboard/dashboard.js"></script>
+</body>
+</html>

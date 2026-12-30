@@ -25,12 +25,13 @@ def stdio(path: str, **extra) -> dict:
 class RunningGateway:
     """The real app on a real port, with real child processes behind it."""
 
-    def __init__(self, servers: dict, agents: dict, audit_db: str):
+    def __init__(self, servers: dict, agents: dict, audit_db: str, **options):
         self.keys = {name: new_key() for name in agents}
         config = GatewayConfig(
             servers=servers,
             agents={name: {"key_hash": hash_key(self.keys[name]), **agent} for name, agent in agents.items()},
             audit_db=audit_db,
+            **options,
         )
         self.app = create_app(config)
         self.gateway = self.app.state.gateway

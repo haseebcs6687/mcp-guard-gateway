@@ -38,6 +38,10 @@ class TokenBucket:
         self.tokens = self.capacity
         self.updated = clock()
 
+    def available(self) -> float:
+        """Tokens left right now. Does not use one."""
+        return min(self.capacity, self.tokens + (self.clock() - self.updated) * self.rate)
+
     def take(self) -> float:
         """Use one token. Returns 0 if allowed, else the seconds until the next one."""
         now = self.clock()

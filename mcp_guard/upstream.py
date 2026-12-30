@@ -40,6 +40,8 @@ class Upstream:
     def __init__(self, name: str, config: ServerConfig):
         self.name = name
         self.config = config
+        # Names from the last successful listing, for the dashboard.
+        self.known_tools: list[str] = []
         self._client: Client | None = None
         self._lost = anyio.Event()
 
@@ -115,6 +117,7 @@ class Upstream:
                     tools.extend(page.tools)
                     cursor = page.next_cursor
                     if not cursor:
+                        self.known_tools = [tool.name for tool in tools]
                         return tools
         except (ConnectionClosedError, SessionNotFoundError) as exc:
             lost.set()
